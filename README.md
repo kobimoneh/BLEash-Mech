@@ -1,0 +1,77 @@
+# BLEash – Mechanical (enclosures)
+
+Enclosures for the **Tag** and the **Buzzer**. The Programmer is a bench tool and gets no enclosure for now.
+
+> Status: **concept draft** (2026-12-12), decisions from Kobi added 2026-12-12. Board data below is taken from the EasyEDA backup `HW\backup\ProPrj_BLEash_2026-12-12.epro2`. Layouts are not final, so every position here must be re-checked against the live Tag_PCB / Buzzer_PCB before CAD. Items marked **TBD** need a decision from Kobi.
+
+## 1. Use case (from SW README)
+BLEash = "BLE leash". The **Tag** is attached to something you must not lose (bag, keys, child, pet). The **Buzzer** stays with the owner and alerts (sound, vibration, red LED) when the Tag goes out of range. The Tag has no button: it enters pairing for 60 s when the coin cell is inserted (SW B-7), so the user must be able to remove and re-insert the Tag cell.
+
+## 2. Requirements
+
+| ID | Requirement | Status |
+|---|---|---|
+| ME-1 | No metal (screws, inserts, key ring, magnets, clips) within **TBD (proposal 5 mm)** of the W3008C chip antenna or in the antenna's keep-out area. Antenna end of the case is plain plastic. | Draft |
+| ME-2 | Antenna matching is re-tuned (VNA) with the board inside the closed enclosure. | Draft |
+| ME-3 | The CR2450 sits in the PCB holder and is held in place by the bottom half of the enclosure (rib or boss pressing on the cell). The cell is changed by opening the enclosure. No separate battery door. | Decided |
+| ME-4 | Tag is used on **keys and bags**: keyring loop (split ring / lanyard hole), on the side away from the antenna. | Decided |
+| ME-5 | Buzzer: the button SW1 is operable through the case. | Draft |
+| ME-6 | Buzzer: the piezo BZ1 has a sound port; Buzzer LED and Tag LED are visible through a light pipe or thin window. | Draft |
+| ME-7 | Buzzer: the vibration motor is held firmly against the case so the vibration is felt. | Draft |
+| ME-8 | Ingress protection: **TBD** (proposal IP54 splash-proof for the Tag, IP40 for the Buzzer). | **TBD** |
+| ME-9 | Drop: survives 1.5 m onto concrete without opening or the cell falling out. | Draft |
+| ME-10 | Manufacturing: **3D printed** (proposal: SLA resin or MJF nylon from JLC3DP, 1.5 mm walls). | Decided |
+| ME-11 | Programming access (FFC J1, test pads) only with the case open. No external port. | Draft |
+| ME-12 | Target size: Tag ≤ Ø38 × 11 mm, Buzzer ≤ 34 × 54 × 14 mm. | Draft |
+| ME-13 | Both Tag and Buzzer use a **CR2450** cell. PCBs are **1.0 mm** thick. | Decided |
+
+## 3. Board data (from backup, re-check before CAD)
+Coordinates are mm from the board centre, X right, Y up, as in EasyEDA. "Top" = component side.
+
+### 3.1 Tag_PCB
+- Outline: **round, Ø34.0 mm**.
+- Holes H1–H4: Ø2.2 mm NPTH (M2) at (±8.7, ±11.2), 14.2 mm from centre.
+- AE1 antenna W3008C at (+15.2, +1.5), top, at the +X edge. **Holes H2 and H4 are only ~6.5 mm from the antenna.**
+- BT1 battery holder on **bottom**, centred. Footprint in the backup is **Renata SMTU2032-C (CR2032)**. Kobi decided CR2450, so BT1 is being changed to SMTU2450N-LF (HW thread).
+- D2 LED (1210 red/green) at (−0.8, +10.9), top.
+- J1 FFC 0.5 mm 8-pin at (−13.2, 0), top, −X edge.
+- U1 nRF54L15 at (−0.8, 0), top.
+
+### 3.2 Buzzer_PCB
+- Outline: **30.0 × 50.0 mm rectangle, R5 corners**.
+- Holes H1–H4: Ø2.2 mm NPTH (M2) at (±11.8, ±21.8).
+- AE1 antenna at (0, −23.2), top, at the −Y end (short edge). **H3/H4 at Y = −21.8 are close to the antenna.**
+- BT1 **Renata SMTU2450N-LF (CR2450)** on bottom at (0, +5.1).
+- BZ1 Murata **PKLCS1212E4001** piezo (12 × 12 × 3 mm, SMD) on top at (0, +6.7). This is a piezo, which closes HW open item 7.
+- SW1 **PTS810** tactile switch (4.2 × 3.2 mm, top-actuated) at (−0.1, +17.4), top.
+- D3 bicolor LED (1210) at (+7.5, +17.3), top.
+- J2 2-pin 2.54 mm header (68000-102HLF) at (+10.7, +6.7): the vibration motor is **off-board**, wired to J2. Motor type **TBD** (proposal: Ø10 × 2.7 mm coin motor with leads, soldered instead of the header to save height).
+- J1 FFC at (−11.9, +10.7), top.
+- Test pads TP1–TP9 spread on both ends.
+
+## 4. Concepts (proposal)
+
+### 4.1 Tag – "puck"
+- Two-part round shell, outer Ø ≈ 38 mm, height ≈ 11 mm (CR2450) or ≈ 9 mm (CR2032).
+- Top shell holds the PCB on 4 posts through H1–H4. Use **plastic heat-stakes or nylon M2 screws**, not steel screws, at least at H2/H4 near the antenna.
+- Bottom half closes over the CR2450 and holds it in the holder. Opening the case (to change the cell or re-pair) splits top and bottom halves.
+- Attachment lug on the **−X side** (opposite the antenna), Ø4 mm hole for a split ring or a collar strap slot. Any metal ring stays ≥ 15 mm from the antenna.
+- LED: 0.8 mm thin window, or a clear light pipe above D2.
+
+### 4.2 Buzzer – "key fob"
+- Two-part shell around the 30 × 50 board, outer ≈ 34 × 54 × 13 mm.
+- Antenna end (−Y) is solid plastic. Close the shells with **2 screws at the +Y end (H1/H2)** and a snap hook at the −Y end instead of H3/H4.
+- Button: cantilever "living hinge" key in the top shell over SW1 (or a TPU overmolded key in a later molded version).
+- Piezo: 3–4 × Ø1.5 mm sound holes above BZ1, with a small front chamber; a mesh or membrane if IP54 is wanted.
+- Motor: pocket in the bottom shell, motor glued to the shell wall, away from the antenna end.
+- Battery: held in BT1 by the bottom half; change it by opening the case.
+- LED: light pipe over D3, next to the button.
+
+## 5. Open questions
+1. Tag closure: 2 nylon M2 screws away from the antenna plus a snap, or a full snap-fit / twist-lock? (needs to open for cell change and re-pairing)
+2. Which vibration motor (part number / size)?
+3. CAD tool preference (Fusion 360, FreeCAD, Onshape, OpenSCAD)?
+
+Answered 2026-12-12: Tag use = keys and bags; CR2450 on both boards; 3D printed; battery held by bottom half; PCB 1.0 mm.
+
+See [HISTORY.md](HISTORY.md) for the change log.
