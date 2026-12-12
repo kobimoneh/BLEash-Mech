@@ -22,23 +22,23 @@ BLEash = "BLE leash". The **Tag** is attached to something you must not lose (ba
 | ME-9 | Drop: survives 1.5 m onto concrete without opening or the cell falling out. | Draft |
 | ME-10 | Manufacturing: **3D printed** (proposal: SLA resin or MJF nylon from JLC3DP, 1.5 mm walls). | Decided |
 | ME-11 | Programming access (FFC J1, test pads) only with the case open. No external port. | Draft |
-| ME-12 | Target size: Tag ≤ Ø38 × 11 mm, Buzzer ≤ 34 × 54 × 14 mm. | Draft |
+| ME-12 | Target size: Tag ≤ Ø44 × 11 mm, Buzzer ≤ 34 × 54 × 14 mm. | Draft |
 | ME-13 | Both Tag and Buzzer use a **CR2450** cell. PCBs are **1.0 mm** thick. | Decided |
 
 ## 3. Board data (from backup, re-check before CAD)
 Coordinates are mm from the board centre, X right, Y up, as in EasyEDA. "Top" = component side.
 
 ### 3.1 Tag_PCB
-- Outline: **round, Ø34.0 mm**.
-- Holes H1–H4: Ø2.2 mm NPTH (M2) at (±8.7, ±11.2), 14.2 mm from centre.
-- AE1 antenna W3008C at (+15.2, +1.5), top, at the +X edge. **Holes H2 and H4 are only ~6.5 mm from the antenna.**
-- BT1 battery holder on **bottom**, centred. Footprint in the backup is **Renata SMTU2032-C (CR2032)**. Kobi decided CR2450, so BT1 is being changed to SMTU2450N-LF (HW thread).
+- Outline: **round, Ø40.0 mm**, centred at (0, 0), 1.0 mm thick, 4-layer (grown from Ø34 on 2026-12-12 so the CR2450 holder fits).
+- Holes H1–H4: Ø2.2 mm NPTH (M2) at (±11.5, ±11.5), a 23 × 23 mm square, keep-out radius 2.49 mm. The nearest holes are about 12 mm from the antenna.
+- AE1 antenna W3008C at about (+15.2, 0), top, about 4.8 mm from the +X edge.
+- BT1 **Renata SMTU2450N-LF (CR2450)** on **bottom**, centred at (0, 0). Pads at Y ±16.9 mm (3.5 × 4.0 mm), strap edges at about X ±8.1 mm.
 - D2 LED (1210 red/green) at (−0.8, +10.9), top.
-- J1 FFC 0.5 mm 8-pin at (−13.2, 0), top, −X edge.
+- J1 FFC 0.5 mm 8-pin at about (−14.5, 0), top, −X edge.
 - U1 nRF54L15 at (−0.8, 0), top.
 
 ### 3.2 Buzzer_PCB
-- Outline: **30.0 × 50.0 mm rectangle, R5 corners**.
+- Outline: **30.0 × 50.0 mm rectangle, R5 corners**, 1.0 mm thick, 4-layer.
 - Holes H1–H4: Ø2.2 mm NPTH (M2) at (±11.8, ±21.8).
 - AE1 antenna at (0, −23.2), top, at the −Y end (short edge). **H3/H4 at Y = −21.8 are close to the antenna.**
 - BT1 **Renata SMTU2450N-LF (CR2450)** on bottom at (0, +5.1).
@@ -52,8 +52,8 @@ Coordinates are mm from the board centre, X right, Y up, as in EasyEDA. "Top" = 
 ## 4. Concepts (proposal)
 
 ### 4.1 Tag – "puck"
-- Two-part round shell, outer Ø ≈ 38 mm, height ≈ 11 mm (CR2450) or ≈ 9 mm (CR2032).
-- Top shell holds the PCB on 4 posts through H1–H4. Use **plastic heat-stakes or nylon M2 screws**, not steel screws, at least at H2/H4 near the antenna.
+- Two-part round shell, outer Ø ≈ 44 mm (Ø40 PCB + 0.3 mm gap + 1.5 mm wall), height ≈ 11 mm.
+- Top shell holds the PCB on 4 posts through H1–H4. The holes are now about 12 mm from the antenna. Nylon M2 screws or plastic heat-stakes are still preferred.
 - Bottom half closes over the CR2450 and holds it in the holder. Opening the case (to change the cell or re-pair) splits top and bottom halves.
 - Attachment lug on the **−X side** (opposite the antenna), Ø4 mm hole for a split ring or a collar strap slot. Any metal ring stays ≥ 15 mm from the antenna.
 - LED: 0.8 mm thin window, or a clear light pipe above D2.
