@@ -1,0 +1,13 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "addin",
+  "id": "e6838628-16db-435e-a2e6-89e6ef86c17e",
+  "author": "Claude for Kobi",
+  "description": {
+    "": "Runs Python scripts dropped into BLEash\\Mech\\fusion\\queue"
+  },
+  "version": "1.0.0",
+  "runOnStartup": true,
+  "supportedOS": "windows",
+  "editEnabled": true
+}
