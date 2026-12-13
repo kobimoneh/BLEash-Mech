@@ -67,7 +67,23 @@ Coordinates are mm from the board centre, X right, Y up, as in EasyEDA. "Top" = 
 - Battery: held in BT1 by the bottom half; change it by opening the case.
 - LED: light pipe over D3, next to the button.
 
-## 5. Open questions
+## 5. Tag CAD (Fusion, v1 2026-12-13)
+- Source: `cad/tag_enclosure.py`, a parametric Fusion script. Run it through the ClaudeRunner add-in (`fusion/addin`) by copying it into `fusion/queue`. All dimensions are Fusion user parameters (Modify > Change Parameters). The document is not saved in Fusion (Personal plan limit of 10 editable documents), so the script is the master.
+- Outputs in `cad/tag/`: `Top_Shell` and `Bottom_Shell` as STEP and STL, plus `tag_enclosure.png` (assembly, Bottom_Shell see-through), `tag_enclosure_bottom.png` and `tag_enclosure_exploded.png`.
+- Size: Ø44.2 × 11.9 mm, plus a 6 mm keyring lug on −X. This is over the ME-12 draft (Ø44 × 11) because of the 1.8 mm printable wall and 3 mm screw engagement (see §6).
+- Closure: 4 × **M2 × 8 pan-head self-tapping** screws, inserted from the bottom through counterbores and threading into the Top_Shell bosses (3 mm engagement). The screws are about 12 mm from the antenna. The Ø18 rib on the Bottom_Shell floor presses the cell 0.2 mm into its holder.
+- `bt_h` = 5.8 mm (holder + cell below the PCB) is an assumption: **verify it against the SMTU2450N-LF datasheet**.
+
+## 6. Printing
+- Orientation: **Top_Shell roof down, Bottom_Shell floor down**. Both print without supports. The keyring lug sits on the Bottom_Shell bed face, and its hole is vertical.
+- Bed-facing outer edges have a 0.6 mm 45° chamfer. The outer edges at the split line have 0.5 mm fillets.
+- The only bridges are the 0.2 mm sacrificial layers over the four Ø4.2 counterbores. Pierce them with a Ø2.4 drill or the screw.
+- Rules used (FDM, 0.4 mm nozzle; this also suits JLC3DP SLA/MJF): wall ≥ 1.2 mm (main wall 1.8), features ≥ 0.8 mm (tongue, skirt, ledge, rib), tongue/groove clearance 0.2 mm, M2 pilot Ø1.7 with 1.4 mm wall around it, 0.5 mm boss root fillets, 0.6 mm LED window (3 layers).
+- Settings: 0.2 mm layers, 4 perimeters, 30 % infill.
+- Material: **PETG or ASA** for keys and bags and outdoor use. PLA creeps in a hot car.
+- No heat-set inserts: the M2 screws self-tap into the bosses.
+
+## 7. Open questions
 1. Tag closure: 2 nylon M2 screws away from the antenna plus a snap, or a full snap-fit / twist-lock? (needs to open for cell change and re-pairing)
 2. Which vibration motor (part number / size)?
 3. CAD tool preference (Fusion 360, FreeCAD, Onshape, OpenSCAD)?

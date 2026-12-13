@@ -1,5 +1,9 @@
 # BLEash Mechanical – Change History
 
+## 2026-12-13
+- Fusion 360 set up for scripted CAD: ClaudeRunner add-in (`fusion/addin`) runs scripts dropped into `fusion/queue`. The queue, out and done folders are git-ignored.
+- Tag enclosure v1 (`cad/tag_enclosure.py`): parametric two-part puck, Ø44.2 × 11.9 mm, made FDM-printable without supports (roof down / floor down, 0.6 mm bed chamfers, 1.8 mm wall, 0.8 mm tongue with 0.2 mm clearance, sacrificial layer over the counterbores). Keyring lug moved to the Bottom_Shell bed face so it needs no support. 4 × M2 × 8 screws from below. STEP/STL and screenshots in `cad/tag/`. README §5–6 added.
+
 ## 2026-12-12
 - Tag board data updated from the HW thread: outline grown to Ø40 mm, BT1 = SMTU2450N-LF centred on the bottom, holes H1–H4 at (±11.5, ±11.5) mm, both PCBs 1.0 mm 4-layer. Tag enclosure target is now Ø44 × 11 mm.
 - Kobi's decisions: Tag for keys and bags; CR2450 on both Tag and Buzzer (Tag BT1 to change from SMTU2032-C to SMTU2450N-LF, requested from the HW thread); 3D printed; cell held in its holder by the bottom half of the enclosure, no battery door; PCBs 1.0 mm thick. README ME-3, ME-4, ME-10, ME-13 and concepts updated.
