@@ -1,0 +1,27 @@
+Params: 66 kept from the file, 0 added
+z_bead check: sheet -3.6072, python -3.6072
+PCB STEP imported in 9 s: 32 parts (Tag_PCB.step)
+Snap tabs: 8 solids
+Top_Shell: 1 solid(s), valid True, volume 4384.2 mm3, bbox X -25.22..25.33  Y -25.33..25.33  Z -4.50..4.95
+Bottom_Shell: 1 solid(s), valid True, volume 5294.3 mm3, bbox X -29.40..25.33  Y -25.33..25.33  Z -8.91..0.00
+Light_Pipe: 1 solid(s), valid True, volume 16.1 mm3, bbox X -3.01..1.49  Y 8.67..13.17  Z 3.42..4.95
+Outer diameter 46.80 mm, height 13.86 mm (Z -8.91..4.95)
+O-ring 42 x 1.0 mm (ID x CS): groove centre-line 138.7 mm, stretch 2.7 %, squeeze 22 %, groove fill 81 %
+Snap: 8 tabs 10.0 x 0.8, crest 3.61 below the split, engagement 0.30; per tab 17.4 N push-on, 30.4 N pull-off, strain 2.8 %; all tabs 139 N / 243 N (PETG E 2 GPa, mu 0.3)
+O-ring load estimate 0.3-0.6 N/mm: 42-83 N; pull-off margin 2.9-5.8x
+Print check (faces steeper than 45 deg toward the bed, not on the bed): 0
+PCB bodies checked: 31
+Interference Top_Shell vs PCB/parts: 0
+Interference Bottom_Shell vs PCB/parts: 1
+  Bottom_Shell <-> CR2450N_cell : 8.646 mm3 at X -9.0..9.0 Y -9.0..9.0 Z -6.08..-5.88
+Interference Top_Shell vs Bottom_Shell: 0
+Interference loose parts vs PCB: 0
+Closest to Top_Shell: Light_Pipe 0.00 mm, Board 0.00 mm, D2 0.68 mm, J1 1.27 mm, C1 1.45 mm, BT1 1.46 mm, AE1 1.65 mm, D1 1.80 mm
+Closest to Bottom_Shell: Board 0.00 mm, CR2450N_cell 0.00 mm, Top_Shell 0.00 mm, BT1 0.20 mm, J1 3.15 mm, C1 4.38 mm, L101 4.93 mm, AE1 4.97 mm
+Closest to Light_Pipe: Top_Shell 0.00 mm, D2 0.30 mm, R1 2.09 mm, R2 2.09 mm, Board 2.42 mm
+Saved C:\Users\User\Documents\Claude\BLEash\Mech\cad\freecad\Tag_Enclosure.FCStd (5.0 MB)
+Exported Top_Shell STEP + STL (55896 facets, solid True, non-manifold False)
+Exported Bottom_Shell STEP + STL (53752 facets, solid True, non-manifold False)
+Exported Light_Pipe STEP + STL (1508 facets, solid True, non-manifold False)
+Pictures saved (90 s)
+Done in 660 s

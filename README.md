@@ -69,7 +69,17 @@ Coordinates are mm from the board centre, X right, Y up, as in EasyEDA. "Top" = 
 - LED: light pipe over D3, next to the button.
 
 ## 5. Watertight enclosure concept (v2/v3, 2026-12-13)
-Both enclosures are built by one shared Fusion library, `cad/encl_lib.py`; `cad/tag_enclosure.py` and `cad/buzzer_enclosure.py` hold only the board data and the parts specific to each device. Run a script by copying it into `fusion/queue` (ClaudeRunner add-in). All dimensions are Fusion user parameters. The documents are not saved in Fusion, so the scripts are the master.
+Both enclosures are built in **FreeCAD 1.1** (since 2026-12-13; Fusion 360 before that) by one shared script library, `cad/freecad/encl_lib.py`. `cad/freecad/tag_enclosure.py` and `cad/freecad/buzzer_enclosure.py` hold only the board data and the parts specific to each device. Every dimension is a row in the spreadsheet **Params** inside `cad/freecad/Tag_Enclosure.FCStd` / `Buzzer_Enclosure.FCStd` (derived values are formulas).
+
+**To change the design:** open the `.FCStd` in FreeCAD, double-click **Params**, change a value, save and close, then rebuild. The script keeps the values it finds in the file and rebuilds every shape, runs the checks, saves the `.FCStd` and overwrites the STEP/STL/PNG files and `*_build.log` in `cad/tag/` or `cad/buzzer/`:
+
+```powershell
+& "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" cad\freecad\tag_enclosure.py
+```
+```powershell
+& "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" cad\freecad\buzzer_enclosure.py
+```
+Each takes about 10 minutes (mostly the interference checks against the PCB parts). Inside the FreeCAD GUI, Macro > Execute macro on the same file does the same. The shapes in the `.FCStd` are plain solids (no feature tree), so edit dimensions in Params, not by dragging geometry. The PCB parts are in the group `PCB_ref`, imported from `cad/pcb/*.step`. The old Fusion scripts are kept in `cad/fusion_legacy/` for reference only.
 
 - **Split** at the PCB bottom face (Z = 0). Top_Shell prints roof down, Bottom_Shell floor down, both without supports.
 - **Seal**: a standard **1.0 mm cord O-ring** in a face-seal groove in the Bottom_Shell rim (groove 1.25 wide × 0.78 deep: 22 % squeeze, about 80 % fill). The Top_Shell wall lands on the rim, so the squeeze is set by the groove depth, not by how hard the snap pulls. The O-ring is stretched 2.6–2.7 % so it sits against the inner groove wall (the right side for water pressure from outside). There are no holes through the floor or the walls.
@@ -78,16 +88,16 @@ Both enclosures are built by one shared Fusion library, `cad/encl_lib.py`; `cad/
 - **PCB clamp**: the Top_Shell bosses (Ø4.5) press on the PCB top at H1–H4. Ø2.0 locating pins go into the Ø2.2 holes, and a 0.8 mm ledge presses on the board edge. Ø6 posts in the Bottom_Shell support the board from below. No screws and no metal parts.
 - **LED light pipe**: a Ø3.0 through-hole over the LED, with a 0.3 mm recess on the inside for the Ø4.5 × 0.6 flange of the Light_Pipe part. The rod ends 0.3 mm above the LED and is flush with the top. Press it in from the inside and seal it with a drop of UV resin or clear epoxy on the flange. Print it in clear resin, or use a Ø3 mm clear PMMA (acrylic) rod cut to length, glued in (no flange then).
 
-## 6. Tag CAD (Fusion, v3 2026-12-13)
+## 6. Tag CAD (v3 2026-12-13, FreeCAD)
 - Board from `cad/pcb/Tag_PCB.step`: tallest top part D2 LED 2.12 mm at (−0.76, 10.92); BT1 SMTU2450N-LF 7.51 mm below the PCB; holes (±11.5, ±11.5). The cell's outer face is taken as 6.08 mm below the PCB (**check on a real holder**).
 - Size: **Ø46.8 × 13.9 mm** (Z −8.91…+4.95), plus a 6 mm keyring lug on −X (Ø4 hole, on the Bottom_Shell bed face). Roof 3.75 mm above the PCB (LED 2.12 + light pipe flange and gap), roof 1.2 mm. Wall at the split 3.1 mm (tabs 0.8 + 0.1 + 2.2 O-ring land).
 - O-ring: **42 × 1.0 mm** (ID × cross-section, OD 44), NBR 70 or silicone. Groove centre-line Ø44.15, stretch 2.7 %.
 - Tabs at 22.5° + n·45°; pry notch at −X, between two tabs.
 - Light pipe over D2: rod Ø3.0 × 1.53 mm (Z 3.42…4.95), flange Ø4.5 × 0.6.
 - Checks: no interference except the planned 0.2 mm press of the Ø18 rib into the cell (8.6 mm³); Top_Shell and Bottom_Shell do not overlap when closed; light pipe 0.30 mm above D2. Print check: no face steeper than 45° toward the bed, no bridges.
-- Outputs in `cad/tag/`: `Top_Shell`, `Bottom_Shell`, `Light_Pipe` (STEP + STL) and `tag_enclosure*.png` (assembly, top, bottom, exploded, open, inside of each shell).
+- Outputs in `cad/tag/`: `Top_Shell`, `Bottom_Shell`, `Light_Pipe` (STEP + STL) `tag_enclosure_build.log` (all checks) and `tag_enclosure*.png` (assembly, top, bottom, exploded, open, inside of each shell).
 
-## 7. Buzzer CAD (Fusion, v2 2026-12-13)
+## 7. Buzzer CAD (v2 2026-12-13, FreeCAD)
 - Board from `cad/pcb/Buzzer_PCB.step`: 30 × 50 mm, R5, holes (±11.81, ±21.79). Tallest top parts: **BZ1 3.02 mm** (12 × 12, centre (0, 6.73)), SW1 actuator 2.38 (centre (−0.12, 17.40)), D3 2.12 (7.49, 17.27), C1/C6–C8 1.30, AE1 1.10 at (0, −23.25). Bottom: only BT1 (7.51 mm).
 - Size: **36.8 × 56.8 × 15.2 mm** (Z −8.91…+6.32), 61.8 mm long with the lanyard lug (+Y end, Ø3 hole). Roof 3.52 mm above the PCB (BZ1 + 0.5 mm air gap), roof 1.8 mm (thicker than the Tag so it can hold the button diaphragm).
 - O-ring: **50 × 1.0 mm** (ID × cross-section, OD 52), NBR 70 or silicone, stretched onto a rounded-rectangle groove (centre-line 34.15 × 54.15 mm, corner R7.1 = 7 × cord, perimeter 164.5 mm, stretch 2.6 %).
@@ -97,7 +107,7 @@ Both enclosures are built by one shared Fusion library, `cad/encl_lib.py`; `cad/
 - **Motor** (assumed Ø10 × 2.7 mm coin motor, leads soldered into J2; **J2 gets no header**): centre (9.2, −5.5) in a Ø10.2 pocket 0.5 mm deep in the roof (1.3 mm skin) inside a 1.5 mm cradle ring, held by its own adhesive pad. 13.6 mm from AE1. A 1.5 × 0.4 mm groove takes the leads to J2.
 - Light pipe over D3: rod Ø3.0 × 2.90 mm (Z 3.42…6.32), flange Ø4.5 × 0.6.
 - Checks: interference only where designed (cell press 8.6 mm³; diaphragm flange 0.2 mm into the roof lip); motor clear of all parts (closest Q1 0.68 mm); BZ1 seal rib touching (0.01 mm); diaphragm plunger 0.10 mm above SW1; retainer 0.51 mm from BZ1; J1 0.25 mm from the ledge; BT1 0.20 mm above the floor. Print check: nothing steeper than 45° toward the bed, no bridges.
-- Outputs in `cad/buzzer/`: `Top_Shell`, `Bottom_Shell`, `Light_Pipe`, `Button_Diaphragm`, `Button_Retainer` (STEP + STL) and `buzzer_enclosure*.png`.
+- Outputs in `cad/buzzer/`: `Top_Shell`, `Bottom_Shell`, `Light_Pipe`, `Button_Diaphragm`, `Button_Retainer` (STEP + STL), `buzzer_enclosure_build.log` and `buzzer_enclosure*.png`.
 
 ## 8. Parts list (per device)
 | Part | Tag | Buzzer | Notes |
@@ -119,7 +129,7 @@ Both enclosures are built by one shared Fusion library, `cad/encl_lib.py`; `cad/
 ## 10. Open questions
 1. ~~Tag closure~~: answered 2026-12-13, snap-fit with an O-ring (ME-14).
 2. Which vibration motor (part number / size)? The Buzzer CAD assumes Ø10 × 2.7 mm with wire leads.
-3. ~~CAD tool~~: Fusion 360.
+3. ~~CAD tool~~: FreeCAD 1.1, scripted (moved from Fusion 360 on 2026-12-13).
 
 Answered 2026-12-12: Tag use = keys and bags; CR2450 on both boards; 3D printed; battery held by bottom half; PCB 1.0 mm.
 

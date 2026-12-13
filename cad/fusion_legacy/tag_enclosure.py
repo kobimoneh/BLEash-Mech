@@ -13,7 +13,7 @@ import importlib
 import math
 import sys
 
-CAD = r'C:\Users\User\Documents\Claude\BLEash\Mech\cad'
+CAD = r'C:\Users\User\Documents\Claude\BLEash\Mech\cad\fusion_legacy'
 if CAD not in sys.path:
     sys.path.insert(0, CAD)
 import encl_lib  # noqa: E402

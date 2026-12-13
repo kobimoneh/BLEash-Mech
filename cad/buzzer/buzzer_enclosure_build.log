@@ -1,0 +1,38 @@
+Params: 106 kept from the file, 0 added
+z_bead check: sheet -3.6072, python -3.6072
+PCB STEP imported in 13 s: 49 parts (Buzzer_PCB.step)
+Snap tabs: 8 solids
+  fillet top boss root failed (8 edges): class StdFail_NotDone BRep_API: command not done
+Button: hole 7.0, cap 5.0 proud 0.4, web 1.00 wide x 0.4, flange 9.6 x 0.8 squeezed 0.2, retainer 9.7/7.0 x 0.60, plunger end Z 3.48 (actuator 3.38)
+Top_Shell: 1 solid(s), valid True, volume 6642.7 mm3, bbox X -19.09..19.09  Y -29.09..29.09  Z -4.50..6.32
+Bottom_Shell: 1 solid(s), valid True, volume 6046.4 mm3, bbox X -19.09..19.09  Y -29.09..33.40  Z -8.91..0.00
+Light_Pipe: 1 solid(s), valid True, volume 25.8 mm3, bbox X 5.24..9.74  Y 15.02..19.52  Z 3.42..6.32
+Button_Diaphragm: 1 solid(s), valid True, volume 98.4 mm3, bbox X -4.92..4.68  Y 12.60..22.20  Z 3.48..6.72
+Button_Retainer: 1 solid(s), valid True, volume 21.2 mm3, bbox X -4.97..4.73  Y 12.55..22.25  Z 4.52..5.12
+Outer 36.80 x 56.80 mm, height 15.23 mm (Z -8.91..6.32)
+O-ring 50 x 1.0 mm (ID x CS): groove centre-line 164.5 mm, stretch 2.6 %, squeeze 22 %, groove fill 81 %
+Snap: 8 tabs 10.0 x 0.8, crest 3.61 below the split, engagement 0.30; per tab 17.4 N push-on, 30.4 N pull-off, strain 2.8 %; all tabs 139 N / 243 N (PETG E 2 GPa, mu 0.3)
+O-ring load estimate 0.3-0.6 N/mm: 49-99 N; pull-off margin 2.5-4.9x
+Print check (faces steeper than 45 deg toward the bed, not on the bed): 0
+PCB bodies checked: 49
+Interference Top_Shell vs PCB/parts: 1
+  Top_Shell <-> Button_Diaphragm : 6.780 mm3 at X -4.9..4.7 Y 12.6..22.2 Z 5.72..5.92
+Interference Bottom_Shell vs PCB/parts: 1
+  Bottom_Shell <-> CR2450N_cell : 8.646 mm3 at X -9.0..9.0 Y -3.9..14.1 Z -6.08..-5.88
+Interference Top_Shell vs Bottom_Shell: 0
+Interference loose parts vs PCB: 0
+Closest to Top_Shell: Button_Diaphragm 0.00 mm, Button_Retainer 0.00 mm, Light_Pipe 0.00 mm, Motor_10x2.7 0.00 mm, Board 0.00 mm, BZ1 0.01 mm, J1 0.25 mm, D2 0.39 mm
+Closest to Bottom_Shell: Board 0.00 mm, CR2450N_cell 0.00 mm, Top_Shell 0.00 mm, BT1 0.20 mm, R9 1.57 mm, D3 1.57 mm, R8 1.95 mm, J1 2.21 mm
+Closest to Light_Pipe: Top_Shell 0.00 mm, D3 0.30 mm, R7 2.22 mm, R6 2.28 mm, Board 2.42 mm
+Closest to Button_Diaphragm: Top_Shell 0.00 mm, SW1 0.10 mm, BZ1 1.11 mm, R5 2.27 mm, D3 2.44 mm
+Closest to Button_Retainer: Top_Shell 0.00 mm, BZ1 0.51 mm, SW1 1.90 mm, D3 1.95 mm, R5 3.16 mm
+Closest to motor: Q1 0.68 mm, L101 0.82 mm, R1 0.96 mm, FB101 1.02 mm, C3 1.17 mm
+Motor: centre (9.20, -5.50), Z 2.32..5.02, roof skin over pocket 1.30 mm
+Saved C:\Users\User\Documents\Claude\BLEash\Mech\cad\freecad\Buzzer_Enclosure.FCStd (7.6 MB)
+Exported Top_Shell STEP + STL (18152 facets, solid True, non-manifold False)
+Exported Bottom_Shell STEP + STL (47952 facets, solid True, non-manifold False)
+Exported Light_Pipe STEP + STL (1508 facets, solid True, non-manifold False)
+Exported Button_Diaphragm STEP + STL (2012 facets, solid True, non-manifold False)
+Exported Button_Retainer STEP + STL (1008 facets, solid True, non-manifold False)
+Pictures saved (103 s)
+Done in 427 s
