@@ -16,14 +16,15 @@ BLEash = "BLE leash". The **Tag** is attached to something you must not lose (ba
 | ME-3 | The CR2450 sits in the PCB holder and is held in place by the bottom half of the enclosure (rib or boss pressing on the cell). The cell is changed by opening the enclosure. No separate battery door. | Decided |
 | ME-4 | Tag is used on **keys and bags**: keyring loop (split ring / lanyard hole), on the side away from the antenna. | Decided |
 | ME-5 | Buzzer: the button SW1 is operable through the case. | Draft |
-| ME-6 | Buzzer: the piezo BZ1 has a sound port; Buzzer LED and Tag LED are visible through a light pipe or thin window. | Draft |
+| ME-6 | Buzzer: the piezo BZ1 sounds through a closed, thinned acoustic window (no open holes, ME-14). Buzzer LED and Tag LED shine through press-fit light pipes. | Draft |
 | ME-7 | Buzzer: the vibration motor is held firmly against the case so the vibration is felt. | Draft |
-| ME-8 | Ingress protection: **TBD** (proposal IP54 splash-proof for the Tag, IP40 for the Buzzer). | **TBD** |
+| ME-8 | Ingress protection: see ME-14. | Superseded |
 | ME-9 | Drop: survives 1.5 m onto concrete without opening or the cell falling out. | Draft |
 | ME-10 | Manufacturing: **3D printed** (proposal: SLA resin or MJF nylon from JLC3DP, 1.5 mm walls). | Decided |
 | ME-11 | Programming access (FFC J1, test pads) only with the case open. No external port. | Draft |
-| ME-12 | Size: Tag **Ø44.2 × 13.8 mm** (set by the 7.5 mm SMTU2450N-LF holder); Buzzer v1 **34.2 × 54.2 × 14.6 mm** (59.2 mm long with the lanyard lug), to be confirmed by Kobi. | Decided (Tag), Draft (Buzzer) |
+| ME-12 | Size: Tag **Ø46.8 × 13.9 mm** (was Ø44.2 × 13.8, accepted 2026-12-13; the O-ring seal and snap tabs added 2.6 mm); Buzzer **36.8 × 56.8 × 15.2 mm** (61.8 mm long with the lanyard lug). Both to be re-confirmed by Kobi. | Draft |
 | ME-13 | Both Tag and Buzzer use a **CR2450** cell. PCBs are **1.0 mm** thick. | Decided |
+| ME-14 | **Watertight by design** (Kobi, 2026-12-13): no open holes; O-ring seal at the split, sealed button and light pipes. Design target IPX7 (1 m, 30 min); no certification. The halves **snap together** (no screws) and can be opened to change the cell. | Decided |
 
 ## 3. Board data (from backup, re-check before CAD)
 Coordinates are mm from the board centre, X right, Y up, as in EasyEDA. "Top" = component side.
@@ -67,46 +68,58 @@ Coordinates are mm from the board centre, X right, Y up, as in EasyEDA. "Top" = 
 - Battery: held in BT1 by the bottom half; change it by opening the case.
 - LED: light pipe over D3, next to the button.
 
-## 5. Tag CAD (Fusion, v1 2026-12-13)
-- Source: `cad/tag_enclosure.py`, a parametric Fusion script. Run it through the ClaudeRunner add-in (`fusion/addin`) by copying it into `fusion/queue`. All dimensions are Fusion user parameters (Modify > Change Parameters). The document is not saved in Fusion (Personal plan limit of 10 editable documents), so the script is the master.
-- Outputs in `cad/tag/`: `Top_Shell` and `Bottom_Shell` as STEP and STL, plus `tag_enclosure.png` (assembly, Bottom_Shell see-through), `tag_enclosure_bottom.png` and `tag_enclosure_exploded.png`.
-- PCB model: the script imports the EasyEDA export `cad/pcb/Tag_PCB.step` (2026-12-13) into PCB_ref. It needs no transform: the board is centred, its bottom face is at Z = 0 and the top side is +Z. If the file is missing, the old keep-out boxes are used instead. The export has no coin cell, so the script adds a CR2450N body (Ø24.5 × 5.0 mm).
-- Measured from the STEP and the Renata datasheet:
-  - Tallest top part: **D2 LED 2.12 mm** (LSGT676, centre (−0.76, 10.92)). Next: C1 1.30, AE1 1.10 (at (15.25, 1.52), rotated so its long side runs along Y), J1 1.01 (X −18.06…−14.06).
-  - **BT1 SMTU2450N-LF**: frame 16.1 × 33.0 mm (X × Y), **7.51 mm** below the PCB (datasheet E = 7.5; A/B/C/D = 36.4/33.0/24.5/16.1). The contacts end 6.08 mm below the PCB; I took that as the cell's outer face (cell from −1.08 to −6.08). **Check this on a real holder with a cell fitted.**
-- Parameters set from these: `top_clear` 2.7 (LED 2.12 + 0.5 = 2.62, rounded up to 2.7 for 3 mm of screw thread), `bt_h` 7.51 + `bt_clr` 0.2, `cell_face` 6.08, LED window at (−0.76, 10.92).
-- Size: **Ø44.2 × 13.8 mm** (Z −8.9…+4.9), plus a 6 mm keyring lug on −X. Accepted by Kobi on 2026-12-13 (ME-12). The height comes mainly from the 7.5 mm holder.
-- Clearances from the interference check: the LED is 0.58 mm below the roof, J1 1.27 mm. The BT1 frame is 0.20 mm above the floor and 1.25 mm from the bottom bosses. The only overlap is the planned one: the Ø18 rib presses 0.2 mm into the cell.
-- Closure: 4 × **M2 × 10 pan-head self-tapping** screws from the bottom, with counterbores 2.9 mm deep and 3 mm of thread in the Top_Shell bosses. The screws are about 12 mm from the antenna.
-- J1 (Molex 503480-0800 flip-lock FFC): only used with the case open (ME-11), so the actuator's travel is not modelled.
+## 5. Watertight enclosure concept (v2/v3, 2026-12-13)
+Both enclosures are built by one shared Fusion library, `cad/encl_lib.py`; `cad/tag_enclosure.py` and `cad/buzzer_enclosure.py` hold only the board data and the parts specific to each device. Run a script by copying it into `fusion/queue` (ClaudeRunner add-in). All dimensions are Fusion user parameters. The documents are not saved in Fusion, so the scripts are the master.
 
-## 6. Buzzer CAD (Fusion, v1 2026-12-13)
-- Source: `cad/buzzer_enclosure.py`, built the same way as the Tag (ClaudeRunner queue, user parameters, document not saved). It imports `cad/pcb/Buzzer_PCB.step` (EasyEDA export 2026-12-13) into PCB_ref and adds a CR2450N cell (centre (0, 5.08)) and the assumed motor body. The key slot, the motor lead groove and the lanyard lug are placed from the parameter values when the script runs, so re-run the script after changing them; everything else follows the parameters live.
-- Outputs in `cad/buzzer/`: `Top_Shell` and `Bottom_Shell` as STEP and STL, plus `buzzer_enclosure.png`, `buzzer_enclosure_top.png`, `buzzer_enclosure_bottom.png`, `buzzer_enclosure_exploded.png`, `buzzer_enclosure_open.png` (Top_Shell hidden) and `buzzer_top_shell_inside.png` (key nub, piezo seal rib, motor cradle).
-- Board data from the STEP: 30 × 50 mm, R5, holes Ø2.2 at (±11.81, ±21.79). Tallest top parts: **BZ1 3.02 mm** (12 × 12, centre (0, 6.73)), SW1 actuator 2.38 (centre (−0.12, 17.40)), D3 2.12 (7.49, 17.27), C1/C6–C8 1.30, AE1 1.10 at (0, −23.25). Bottom: only BT1 (7.51 mm, same SMTU2450N-LF as the Tag).
-- Size: **34.2 × 54.2 × 14.6 mm** (Z −8.9…+5.7), 59.2 mm long with the lanyard lug. Roof 3.52 mm above the PCB (BZ1 3.02 + 0.5 mm air gap), floor as on the Tag. Wall 1.8, gap 0.3, outer corner R7.1.
-- **Motor** (assumed Ø10 × 2.7 mm coin motor, leads soldered into J2): centre **(9.2, −5.5)**, beside BZ1 and over parts no taller than 1.05 mm (Q1 is 0.27 mm from the motor's edge in plan, under it only 0.5 mm parts). It sits in a Ø10.2 pocket 0.5 mm deep in the roof (0.7 mm skin left) and inside a 0.8 mm cradle ring 1.5 mm tall, so its own adhesive pad sticks it to the roof and the vibration goes straight into the Top_Shell. Motor Z 2.32…5.02: **no extra height**. 13.6 mm from AE1 in plan. A 1.5 mm wide, 0.4 mm deep lead groove in the roof runs from the pocket to above J2 and cuts a notch in the cradle.
-- **Button**: cantilever key in the roof over SW1. Tongue 4.0 × 10.9 mm, 1.0 mm thick (roof thinned by 0.2 mm), running along X with the **hinge toward −X** (at X −9.0) and the tip at X +1.9, 0.5 mm U-slot around it. A Ø2 nub under the tongue, 8.9 mm from the hinge, ends 0.1 mm above the actuator (Z 3.48 vs 3.38). A hinge toward −Y was the first plan, but the piezo seal rib allows a hinge no lower than Y 12.8, which puts the nub only 4.6 mm from the hinge (about 5 N to press). Along X the tongue adds about 0.7 N (PETG) to the 1.6 N switch force.
-- **Sound port**: 5 × Ø1.2 holes (centre plus four at ±2 mm) over the BZ1 centre, with an Ø11 × 0.8 mm sealing rib under the roof that rests on the piezo top (0.5 mm tall, 0 interference; `seal_press` adds a squeeze). The rib closes the 0.5 mm chamber so the sound goes out through the holes. The Murata drawing places the sound opening on the top face; its exact position is not clear from the catalogue, and the rib encloses everything within 4.7 mm of the centre.
-- **LED**: Ø3 window over D3 with a 0.6 mm skin; D3 is 1.4 mm below the roof.
-- Closure: 4 × **M2 × 10** pan-head self-tapping screws from the bottom, counterbores 3.73 mm deep, 3.8 mm of thread in the Top_Shell bosses. H3/H4 are 11.8 mm from the antenna; no metal or motor near the −Y end.
-- Lanyard: lug 7 mm wide on the +Y end of the Bottom_Shell bed face, Ø3 hole. Set `lug_len` smaller (and re-run) for a shorter fob.
-- Interference check (shells against all PCB parts, the motor and the cell): Top_Shell 0, motor against PCB parts 0, Bottom_Shell only the planned 0.2 mm press of the Ø18 rib into the cell (8.6 mm³). Closest: piezo seal rib 0.01 mm (touching by design), SW1 nub 0.10 mm, J1 0.25 mm to the ledge, D2 0.39 mm; BT1 0.20 mm above the floor.
-- Printing as for the Tag (section 7): Top_Shell roof down, Bottom_Shell floor down. The print check finds only the four 0.2 mm sacrificial layers over the counterbores. The key nub, seal rib and cradle all grow up from the roof, and the pocket, groove and LED window ceilings face away from the bed.
+- **Split** at the PCB bottom face (Z = 0). Top_Shell prints roof down, Bottom_Shell floor down, both without supports.
+- **Seal**: a standard **1.0 mm cord O-ring** in a face-seal groove in the Bottom_Shell rim (groove 1.25 wide × 0.78 deep: 22 % squeeze, about 80 % fill). The Top_Shell wall lands on the rim, so the squeeze is set by the groove depth, not by how hard the snap pulls. The O-ring is stretched 2.6–2.7 % so it sits against the inner groove wall (the right side for water pressure from outside). There are no holes through the floor or the walls.
+- **Snap-fit**: 8 tabs, 10 mm wide × 0.8 mm thick, hang 4.5 mm down from the Top_Shell inside the Bottom_Shell wall. Each has a 0.4 mm bead (0.30 mm engagement after the 0.1 mm clearance), with a **30° lead-in** and a **45° release face**, which clicks into a groove that runs all the way round the Bottom_Shell wall. 45° is the steepest face that still prints without support on both parts. Estimate (PETG, E = 2 GPa, μ = 0.3): 17 N to push each tab on, 30 N to pull it off, 2.8 % bending strain. All 8 tabs: about 140 N to close and 240 N to open. The O-ring pushes the halves apart with an estimated 40–100 N (0.3–0.6 N/mm at 22 % squeeze, 70 Shore A), so the hold margin is about 2.5–5×. **Check this on a print.** If the case pops open or creeps open over time, raise `snap_u` or `tab_w`; if it is too hard to close, lower `snap_u`. PETG or ASA, not PLA (PLA creeps under the steady O-ring load).
+- **Opening**: an 8 × 1 × 0.6 mm pry notch in the Top_Shell at the split, on the side away from the antenna (Tag −X, Buzzer +Y). Twist a coin or a flat screwdriver in it to pop the nearest tabs, then work round. The notch is outside the O-ring.
+- **PCB clamp**: the Top_Shell bosses (Ø4.5) press on the PCB top at H1–H4. Ø2.0 locating pins go into the Ø2.2 holes, and a 0.8 mm ledge presses on the board edge. Ø6 posts in the Bottom_Shell support the board from below. No screws and no metal parts.
+- **LED light pipe**: a Ø3.0 through-hole over the LED, with a 0.3 mm recess on the inside for the Ø4.5 × 0.6 flange of the Light_Pipe part. The rod ends 0.3 mm above the LED and is flush with the top. Press it in from the inside and seal it with a drop of UV resin or clear epoxy on the flange. Print it in clear resin, or use a Ø3 mm clear PMMA (acrylic) rod cut to length, glued in (no flange then).
 
-## 7. Printing
-- Orientation: **Top_Shell roof down, Bottom_Shell floor down**. Both print without supports. The keyring lug sits on the Bottom_Shell bed face, and its hole is vertical.
-- Bed-facing outer edges have a 0.6 mm 45° chamfer. The outer edges at the split line have 0.5 mm fillets.
-- The only bridges are the 0.2 mm sacrificial layers over the four Ø4.2 counterbores. Pierce them with a Ø2.4 drill or the screw.
-- Rules used (FDM, 0.4 mm nozzle; this also suits JLC3DP SLA/MJF): wall ≥ 1.2 mm (main wall 1.8), features ≥ 0.8 mm (tongue, skirt, ledge, rib), tongue/groove clearance 0.2 mm, M2 pilot Ø1.7 with 1.4 mm wall around it, 0.5 mm boss root fillets, 0.6 mm LED window (3 layers).
-- Settings: 0.2 mm layers, 4 perimeters, 30 % infill.
-- Material: **PETG or ASA** for keys and bags and outdoor use. PLA creeps in a hot car.
-- No heat-set inserts: the M2 screws self-tap into the bosses.
+## 6. Tag CAD (Fusion, v3 2026-12-13)
+- Board from `cad/pcb/Tag_PCB.step`: tallest top part D2 LED 2.12 mm at (−0.76, 10.92); BT1 SMTU2450N-LF 7.51 mm below the PCB; holes (±11.5, ±11.5). The cell's outer face is taken as 6.08 mm below the PCB (**check on a real holder**).
+- Size: **Ø46.8 × 13.9 mm** (Z −8.91…+4.95), plus a 6 mm keyring lug on −X (Ø4 hole, on the Bottom_Shell bed face). Roof 3.75 mm above the PCB (LED 2.12 + light pipe flange and gap), roof 1.2 mm. Wall at the split 3.1 mm (tabs 0.8 + 0.1 + 2.2 O-ring land).
+- O-ring: **42 × 1.0 mm** (ID × cross-section, OD 44), NBR 70 or silicone. Groove centre-line Ø44.15, stretch 2.7 %.
+- Tabs at 22.5° + n·45°; pry notch at −X, between two tabs.
+- Light pipe over D2: rod Ø3.0 × 1.53 mm (Z 3.42…4.95), flange Ø4.5 × 0.6.
+- Checks: no interference except the planned 0.2 mm press of the Ø18 rib into the cell (8.6 mm³); Top_Shell and Bottom_Shell do not overlap when closed; light pipe 0.30 mm above D2. Print check: no face steeper than 45° toward the bed, no bridges.
+- Outputs in `cad/tag/`: `Top_Shell`, `Bottom_Shell`, `Light_Pipe` (STEP + STL) and `tag_enclosure*.png` (assembly, top, bottom, exploded, open, inside of each shell).
 
-## 8. Open questions
-1. Tag closure: 2 nylon M2 screws away from the antenna plus a snap, or a full snap-fit / twist-lock? (needs to open for cell change and re-pairing)
+## 7. Buzzer CAD (Fusion, v2 2026-12-13)
+- Board from `cad/pcb/Buzzer_PCB.step`: 30 × 50 mm, R5, holes (±11.81, ±21.79). Tallest top parts: **BZ1 3.02 mm** (12 × 12, centre (0, 6.73)), SW1 actuator 2.38 (centre (−0.12, 17.40)), D3 2.12 (7.49, 17.27), C1/C6–C8 1.30, AE1 1.10 at (0, −23.25). Bottom: only BT1 (7.51 mm).
+- Size: **36.8 × 56.8 × 15.2 mm** (Z −8.91…+6.32), 61.8 mm long with the lanyard lug (+Y end, Ø3 hole). Roof 3.52 mm above the PCB (BZ1 + 0.5 mm air gap), roof 1.8 mm (thicker than the Tag so it can hold the button diaphragm).
+- O-ring: **50 × 1.0 mm** (ID × cross-section, OD 52), NBR 70 or silicone, stretched onto a rounded-rectangle groove (centre-line 34.15 × 54.15 mm, corner R7.1 = 7 × cord, perimeter 164.5 mm, stretch 2.6 %).
+- Tabs: 3 on each long side (Y −12, 0, +12) and one at each end; pry notch at the +Y end.
+- **Piezo**: no sound holes. An Ø11 × 0.8 mm sealing rib under the roof rests on the BZ1 top, and inside it the roof is thinned to **0.6 mm** over Ø9.4 mm as an acoustic window. **The buzzer will be quieter than with open holes: measure the loudness on a print.** If it is too quiet, the next step is a thinner window or a vent membrane.
+- **Button**: Ø7.0 hole in the roof over SW1 with a Ø9.7 counterbore on the inside. The **Button_Diaphragm** (TPU 85A or cast silicone) has a Ø5 cap standing 0.4 mm proud of the top, a 1.0 mm wide × 0.4 mm flexible web and a Ø9.6 × 0.8 mm flange. Its plunger ends 0.1 mm above the SW1 actuator. The **Button_Retainer** ring (Ø9.7 / Ø7.0 × 0.6, PETG/ASA) presses the flange 0.2 mm against the roof lip; push it in and glue it. The flange squeeze is the seal. I found no off-the-shelf sealed cap for this size, so both are custom parts. The diaphragm needs support under its flange when printed in TPU (cap down); casting it in silicone in a printed two-part mould works better.
+- **Motor** (assumed Ø10 × 2.7 mm coin motor, leads soldered into J2; **J2 gets no header**): centre (9.2, −5.5) in a Ø10.2 pocket 0.5 mm deep in the roof (1.3 mm skin) inside a 1.5 mm cradle ring, held by its own adhesive pad. 13.6 mm from AE1. A 1.5 × 0.4 mm groove takes the leads to J2.
+- Light pipe over D3: rod Ø3.0 × 2.90 mm (Z 3.42…6.32), flange Ø4.5 × 0.6.
+- Checks: interference only where designed (cell press 8.6 mm³; diaphragm flange 0.2 mm into the roof lip); motor clear of all parts (closest Q1 0.68 mm); BZ1 seal rib touching (0.01 mm); diaphragm plunger 0.10 mm above SW1; retainer 0.51 mm from BZ1; J1 0.25 mm from the ledge; BT1 0.20 mm above the floor. Print check: nothing steeper than 45° toward the bed, no bridges.
+- Outputs in `cad/buzzer/`: `Top_Shell`, `Bottom_Shell`, `Light_Pipe`, `Button_Diaphragm`, `Button_Retainer` (STEP + STL) and `buzzer_enclosure*.png`.
+
+## 8. Parts list (per device)
+| Part | Tag | Buzzer | Notes |
+|---|---|---|---|
+| Top_Shell, Bottom_Shell | printed | printed | PETG or ASA, 0.2 mm layers, 4 perimeters, 30 % infill |
+| O-ring, 1.0 mm cross-section | **42 × 1.0** (OD 44) | **50 × 1.0** (OD 52) | NBR 70 or silicone 70, metric, off the shelf. A light smear of silicone grease helps it seal. |
+| Light_Pipe Ø3.0 | 1 (rod 1.5 mm + flange) | 1 (rod 2.9 mm + flange) | clear resin print, or a Ø3 mm clear acrylic rod cut to length; glue in with UV resin |
+| Button_Diaphragm | – | 1 | TPU 85A print or cast silicone |
+| Button_Retainer | – | 1 | PETG/ASA, push in and glue |
+| Vibration motor | – | Ø10 × 2.7 coin motor (assumed) | leads straight into J2 |
+| Screws, inserts | none | none | snap-fit |
+
+## 9. Printing
+- Orientation: **Top_Shell roof down, Bottom_Shell floor down**. Neither needs supports: the snap tabs grow up from the roof, the bead and groove faces are 45°/30°, and the O-ring groove opens upward. The lugs sit on the Bottom_Shell bed face.
+- Bed-facing outer edges have a 0.6 mm 45° chamfer; the outer edges at the split have 0.5 mm fillets.
+- Rules used (FDM, 0.4 mm nozzle): wall ≥ 1.2 mm, features ≥ 0.8 mm (tabs, ledge, ribs), roof skin ≥ 0.6 mm (acoustic window, lip), 0.5 mm boss root fillets.
+- Watertightness of a print: use 4 perimeters and 5 top/bottom layers, and check that the O-ring land on the Bottom_Shell rim comes out flat (no elephant's foot or seam blob there). FDM walls can weep under pressure; dip-test before relying on IPX7.
+
+## 10. Open questions
+1. ~~Tag closure~~: answered 2026-12-13, snap-fit with an O-ring (ME-14).
 2. Which vibration motor (part number / size)? The Buzzer CAD assumes Ø10 × 2.7 mm with wire leads.
-3. CAD tool preference (Fusion 360, FreeCAD, Onshape, OpenSCAD)?
+3. ~~CAD tool~~: Fusion 360.
 
 Answered 2026-12-12: Tag use = keys and bags; CR2450 on both boards; 3D printed; battery held by bottom half; PCB 1.0 mm.
 
