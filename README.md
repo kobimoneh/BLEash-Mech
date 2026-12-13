@@ -22,7 +22,7 @@ BLEash = "BLE leash". The **Tag** is attached to something you must not lose (ba
 | ME-9 | Drop: survives 1.5 m onto concrete without opening or the cell falling out. | Draft |
 | ME-10 | Manufacturing: **3D printed** (proposal: SLA resin or MJF nylon from JLC3DP, 1.5 mm walls). | Decided |
 | ME-11 | Programming access (FFC J1, test pads) only with the case open. No external port. | Draft |
-| ME-12 | Target size: Tag ≤ Ø44 × 11 mm, Buzzer ≤ 34 × 54 × 14 mm. | Draft |
+| ME-12 | Size: Tag **Ø44.2 × 13.8 mm** (set by the 7.5 mm SMTU2450N-LF holder); Buzzer ≤ 34 × 54 × 16 mm (to be confirmed). | Decided (Tag), Draft (Buzzer) |
 | ME-13 | Both Tag and Buzzer use a **CR2450** cell. PCBs are **1.0 mm** thick. | Decided |
 
 ## 3. Board data (from backup, re-check before CAD)
@@ -75,7 +75,7 @@ Coordinates are mm from the board centre, X right, Y up, as in EasyEDA. "Top" = 
   - Tallest top part: **D2 LED 2.12 mm** (LSGT676, centre (−0.76, 10.92)). Next: C1 1.30, AE1 1.10 (at (15.25, 1.52), rotated so its long side runs along Y), J1 1.01 (X −18.06…−14.06).
   - **BT1 SMTU2450N-LF**: frame 16.1 × 33.0 mm (X × Y), **7.51 mm** below the PCB (datasheet E = 7.5; A/B/C/D = 36.4/33.0/24.5/16.1). The contacts end 6.08 mm below the PCB; I took that as the cell's outer face (cell from −1.08 to −6.08). **Check this on a real holder with a cell fitted.**
 - Parameters set from these: `top_clear` 2.7 (LED 2.12 + 0.5 = 2.62, rounded up to 2.7 for 3 mm of screw thread), `bt_h` 7.51 + `bt_clr` 0.2, `cell_face` 6.08, LED window at (−0.76, 10.92).
-- Size: **Ø44.2 × 13.8 mm** (Z −8.9…+4.9), plus a 6 mm keyring lug on −X. This is over the ME-12 draft (Ø44 × 11), mainly because the holder is 7.5 mm tall.
+- Size: **Ø44.2 × 13.8 mm** (Z −8.9…+4.9), plus a 6 mm keyring lug on −X. Accepted by Kobi on 2026-12-13 (ME-12). The height comes mainly from the 7.5 mm holder.
 - Clearances from the interference check: the LED is 0.58 mm below the roof, J1 1.27 mm. The BT1 frame is 0.20 mm above the floor and 1.25 mm from the bottom bosses. The only overlap is the planned one: the Ø18 rib presses 0.2 mm into the cell.
 - Closure: 4 × **M2 × 10 pan-head self-tapping** screws from the bottom, with counterbores 2.9 mm deep and 3 mm of thread in the Top_Shell bosses. The screws are about 12 mm from the antenna.
 - J1 (Molex 503480-0800 flip-lock FFC): only used with the case open (ME-11), so the actuator's travel is not modelled.
