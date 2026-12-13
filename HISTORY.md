@@ -1,6 +1,7 @@
 # BLEash Mechanical – Change History
 
 ## 2026-12-13
+- Tag enclosure fitted to the real PCB: the script now imports Kobi's EasyEDA export `cad/pcb/Tag_PCB.step` and adds a CR2450N cell body. The Renata datasheet and the STEP give BT1 SMTU2450N-LF as 7.51 mm tall (not the assumed 5.8) with a 16.1 × 33.0 mm frame. The tallest top part is D2 at 2.12 mm. Bottom_Shell is 1.9 mm deeper, so the enclosure is now Ø44.2 × 13.8 mm. The screws are now M2 × 10. No clashes with the real parts except the planned 0.2 mm cell press.
 - Fusion 360 set up for scripted CAD: ClaudeRunner add-in (`fusion/addin`) runs scripts dropped into `fusion/queue`. The queue, out and done folders are git-ignored.
 - Tag enclosure v1 (`cad/tag_enclosure.py`): parametric two-part puck, Ø44.2 × 11.9 mm, made FDM-printable without supports (roof down / floor down, 0.6 mm bed chamfers, 1.8 mm wall, 0.8 mm tongue with 0.2 mm clearance, sacrificial layer over the counterbores). Keyring lug moved to the Bottom_Shell bed face so it needs no support. 4 × M2 × 8 screws from below. STEP/STL and screenshots in `cad/tag/`. README §5–6 added.
 

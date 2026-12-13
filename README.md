@@ -70,9 +70,15 @@ Coordinates are mm from the board centre, X right, Y up, as in EasyEDA. "Top" = 
 ## 5. Tag CAD (Fusion, v1 2026-12-13)
 - Source: `cad/tag_enclosure.py`, a parametric Fusion script. Run it through the ClaudeRunner add-in (`fusion/addin`) by copying it into `fusion/queue`. All dimensions are Fusion user parameters (Modify > Change Parameters). The document is not saved in Fusion (Personal plan limit of 10 editable documents), so the script is the master.
 - Outputs in `cad/tag/`: `Top_Shell` and `Bottom_Shell` as STEP and STL, plus `tag_enclosure.png` (assembly, Bottom_Shell see-through), `tag_enclosure_bottom.png` and `tag_enclosure_exploded.png`.
-- Size: Ø44.2 × 11.9 mm, plus a 6 mm keyring lug on −X. This is over the ME-12 draft (Ø44 × 11) because of the 1.8 mm printable wall and 3 mm screw engagement (see §6).
-- Closure: 4 × **M2 × 8 pan-head self-tapping** screws, inserted from the bottom through counterbores and threading into the Top_Shell bosses (3 mm engagement). The screws are about 12 mm from the antenna. The Ø18 rib on the Bottom_Shell floor presses the cell 0.2 mm into its holder.
-- `bt_h` = 5.8 mm (holder + cell below the PCB) is an assumption: **verify it against the SMTU2450N-LF datasheet**.
+- PCB model: the script imports the EasyEDA export `cad/pcb/Tag_PCB.step` (2026-12-13) into PCB_ref. It needs no transform: the board is centred, its bottom face is at Z = 0 and the top side is +Z. If the file is missing, the old keep-out boxes are used instead. The export has no coin cell, so the script adds a CR2450N body (Ø24.5 × 5.0 mm).
+- Measured from the STEP and the Renata datasheet:
+  - Tallest top part: **D2 LED 2.12 mm** (LSGT676, centre (−0.76, 10.92)). Next: C1 1.30, AE1 1.10 (at (15.25, 1.52), rotated so its long side runs along Y), J1 1.01 (X −18.06…−14.06).
+  - **BT1 SMTU2450N-LF**: frame 16.1 × 33.0 mm (X × Y), **7.51 mm** below the PCB (datasheet E = 7.5; A/B/C/D = 36.4/33.0/24.5/16.1). The contacts end 6.08 mm below the PCB; I took that as the cell's outer face (cell from −1.08 to −6.08). **Check this on a real holder with a cell fitted.**
+- Parameters set from these: `top_clear` 2.7 (LED 2.12 + 0.5 = 2.62, rounded up to 2.7 for 3 mm of screw thread), `bt_h` 7.51 + `bt_clr` 0.2, `cell_face` 6.08, LED window at (−0.76, 10.92).
+- Size: **Ø44.2 × 13.8 mm** (Z −8.9…+4.9), plus a 6 mm keyring lug on −X. This is over the ME-12 draft (Ø44 × 11), mainly because the holder is 7.5 mm tall.
+- Clearances from the interference check: the LED is 0.58 mm below the roof, J1 1.27 mm. The BT1 frame is 0.20 mm above the floor and 1.25 mm from the bottom bosses. The only overlap is the planned one: the Ø18 rib presses 0.2 mm into the cell.
+- Closure: 4 × **M2 × 10 pan-head self-tapping** screws from the bottom, with counterbores 2.9 mm deep and 3 mm of thread in the Top_Shell bosses. The screws are about 12 mm from the antenna.
+- J1 (Molex 503480-0800 flip-lock FFC): only used with the case open (ME-11), so the actuator's travel is not modelled.
 
 ## 6. Printing
 - Orientation: **Top_Shell roof down, Bottom_Shell floor down**. Both print without supports. The keyring lug sits on the Bottom_Shell bed face, and its hole is vertical.

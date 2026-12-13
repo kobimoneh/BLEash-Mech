@@ -19,6 +19,7 @@ import adsk.fusion
 
 OUT_DIR = r'C:\Users\User\Documents\Claude\BLEash\Mech\cad\tag'
 DOC_NAME = 'BLEash_Tag_Enclosure'
+PCB_STEP = r'C:\Users\User\Documents\Claude\BLEash\Mech\cad\pcb\Tag_PCB.step'
 
 # name, expression, comment  (all mm)
 PARAMS = [
@@ -29,20 +30,24 @@ PARAMS = [
     ('hole_x', '11.5 mm', 'hole X offset from centre'),
     ('hole_y', '11.5 mm', 'hole Y offset from centre'),
     ('hole_ko', '2.49 mm', 'hole keep-out radius on PCB'),
-    ('top_ko_h', '2.0 mm', 'top component keep-out height'),
+    ('top_ko_h', '2.12 mm', 'fallback top keep-out height (D2 LED, from STEP)'),
     ('top_ko_r', '19.0 mm', 'top component keep-out radius (inside ledge)'),
-    ('bt_d', '26 mm', 'BT1 SMTU2450N-LF holder+cell keep-out diameter'),
-    ('bt_h', '5.8 mm', 'BT1 height below PCB - VERIFY FROM DATASHEET'),
-    ('ae_x', '15.2 mm', 'AE1 W3008C centre X'),
-    ('ae_l', '3.2 mm', 'AE1 length'),
-    ('ae_w', '1.6 mm', 'AE1 width'),
-    ('ae_h', '1.2 mm', 'AE1 height'),
-    ('led_x', '0.8 mm', 'D2 LED X (at -led_x)'),
-    ('led_y', '10.9 mm', 'D2 LED Y'),
+    ('bt_d', '26 mm', 'fallback BT1 keep-out diameter (only without the PCB STEP)'),
+    ('bt_h', '7.51 mm', 'BT1 SMTU2450N-LF frame height below PCB (datasheet E 7.5, STEP 7.51)'),
+    ('bt_clr', '0.2 mm', 'gap from BT1 frame to Bottom_Shell floor'),
+    ('cell_d', '24.5 mm', 'CR2450N diameter'),
+    ('cell_t', '5.0 mm', 'CR2450N thickness'),
+    ('cell_face', '6.08 mm', 'cell outer face below PCB bottom (end of BT1 contacts in STEP)'),
+    ('ae_x', '15.25 mm', 'fallback AE1 W3008C centre X'),
+    ('ae_l', '1.6 mm', 'fallback AE1 X size'),
+    ('ae_w', '3.2 mm', 'fallback AE1 Y size'),
+    ('ae_h', '1.1 mm', 'fallback AE1 height'),
+    ('led_x', '0.76 mm', 'D2 LED X (at -led_x), from STEP'),
+    ('led_y', '10.92 mm', 'D2 LED Y, from STEP'),
     # ---- shell ----
     ('wall', '1.8 mm', 'side wall (>= lip_w + lip_clr + 0.8 skirt)'),
     ('gap', '0.3 mm', 'radial PCB-to-wall gap'),
-    ('top_clear', '2.7 mm', 'PCB top to roof underside (sets 3 mm screw engagement)'),
+    ('top_clear', '2.7 mm', 'PCB top to roof underside (D2 2.12 + 0.5 = 2.62; 2.7 for 3 mm screw thread)'),
     ('floor_t', '1.2 mm', 'bottom floor thickness'),
     ('roof', '1.2 mm', 'top roof thickness'),
     ('chamfer_bed', '0.6 mm', '45 deg chamfer on bed-facing outer edges'),
@@ -58,7 +63,8 @@ PARAMS = [
     ('pilot_skin', '0.6 mm', 'roof left above the pilot hole'),
     ('screw_clear', '2.4 mm', 'M2 clearance hole in Bottom_Shell'),
     ('cb_d', '4.2 mm', 'counterbore for M2 pan head'),
-    ('cb_depth', '3.0 mm', 'counterbore depth from outside (M2x8 -> 3 mm engagement)'),
+    ('screw_len', '10 mm', 'M2 pan-head self-tapping screw length'),
+    ('pilot_margin', '0.3 mm', 'gap from screw tip to end of pilot hole'),
     ('sac_layer', '0.2 mm', 'sacrificial bridge layer over counterbore (drill out)'),
     ('rib_d', '18 mm', 'cell press rib outer diameter'),
     ('rib_w', '0.8 mm', 'cell press rib width'),
@@ -75,7 +81,10 @@ PARAMS = [
     ('od', '2*r_out', 'outer diameter'),
     ('z_roof', 'pcb_t + top_clear', 'roof underside Z'),
     ('z_top', 'z_roof + roof', 'top outer face Z'),
-    ('z_bot', '-(bt_h + floor_t)', 'bottom outer face Z'),
+    ('h_cav', 'bt_h + bt_clr', 'floor inner face below PCB bottom'),
+    ('h_bot', 'h_cav + floor_t', 'bottom outer face below PCB bottom'),
+    ('z_bot', '-h_bot', 'bottom outer face Z'),
+    ('cb_depth', 'z_top - pilot_skin - pilot_margin - screw_len - z_bot', 'counterbore depth (screw tip ends pilot_margin short of the pilot end)'),
     ('lug_cx', 'r_out + lug_len - lug_w/2', 'keyring hole centre distance (-X)'),
 ]
 
@@ -271,6 +280,45 @@ def lug_sketch(b, comp, name):
     return sk
 
 
+def build_keepouts(b, c, NEW):
+    """Fallback PCB model when the EasyEDA STEP is missing."""
+    sk = b.sketch(c, 'pcb_outline')
+    b.circle(sk, '0', '0', 'pcb_d', 'pcb')
+    b.holes4(sk, 'hole_d', 'pcb hole')
+    pr = max(sk.profiles, key=lambda p: p.areaProperties().area)
+    b.extrude(c, pr, None, 'pcb_t', NEW, name='PCB').bodies.item(0).name = 'PCB'
+
+    sk = b.sketch(c, 'top_keepout')
+    b.circle(sk, '0', '0', '2*top_ko_r', 'top ko')
+    b.holes4(sk, '2*hole_ko', 'top ko hole')
+    pr = max(sk.profiles, key=lambda p: p.areaProperties().area)
+    b.extrude(c, pr, 'pcb_t', 'top_ko_h', NEW, name='KO_top').bodies.item(0).name = 'KO_top_components'
+
+    sk = disc(b, c, 'bt1_keepout', 'bt_d/2')
+    b.extrude(c, sk.profiles.item(0), None, 'bt_h', NEW, negative=True, name='KO_BT1').bodies.item(0).name = 'KO_BT1'
+
+    sk = b.sketch(c, 'ae1_keepout')
+    ax, al, aw = b.ev('ae_x'), b.ev('ae_l'), b.ev('ae_w')
+    sk.sketchCurves.sketchLines.addCenterPointRectangle(P3(ax, 0), P3(ax + al / 2, aw / 2))
+    b.extrude(c, sk.profiles.item(0), 'pcb_t', 'ae_h', NEW, name='KO_AE1').bodies.item(0).name = 'KO_AE1'
+
+
+def pcb_bodies(o_pcb):
+    """Board, the CR2450 cell and every part body that sticks out more than 0.25 mm."""
+    out = []
+    occs = [o_pcb] + list(o_pcb.component.allOccurrences)
+    for occ in occs:
+        try:
+            ctx = occ if occ is o_pcb else occ.createForAssemblyContext(o_pcb)
+        except Exception:
+            ctx = occ
+        for bd in ctx.bRepBodies:
+            bb = bd.boundingBox
+            if bb.maxPoint.z > 0.125 or bb.minPoint.z < -0.001 or bd.volume > 1.0:
+                out.append((occ.name.split('~')[0] if occ is not o_pcb else bd.name, bd))
+    return out
+
+
 def print_check(body, down, bed_z, label, tol_deg=1.0):
     """Faces that face the bed more steeply than 45 deg (and are not on the bed)."""
     lim = math.cos(math.radians(45 - tol_deg))
@@ -331,25 +379,21 @@ def main():
     # ================= PCB_ref =================
     o_pcb = new_comp('PCB_ref')
     c = o_pcb.component
-    sk = b.sketch(c, 'pcb_outline')
-    b.circle(sk, '0', '0', 'pcb_d', 'pcb')
-    b.holes4(sk, 'hole_d', 'pcb hole')
-    pr = max(sk.profiles, key=lambda p: p.areaProperties().area)
-    b.extrude(c, pr, None, 'pcb_t', NEW, name='PCB').bodies.item(0).name = 'PCB'
+    pcb_step = os.path.isfile(PCB_STEP)
+    if pcb_step:
+        # EasyEDA export: board centred at (0,0), bottom face Z=0, top +Z (checked 2026-12-13
+        # against AE1 (+15.2,0), J1 (-16,0), D2 (-0.76,10.92), holes (+-11.5,+-11.5)).
+        im = app.importManager
+        im.importToTarget(im.createSTEPImportOptions(PCB_STEP), c)
+        log('PCB STEP imported:', PCB_STEP)
+    else:
+        log('PCB STEP missing, using keep-out boxes')
+        build_keepouts(b, c, NEW)
 
-    sk = b.sketch(c, 'top_keepout')
-    b.circle(sk, '0', '0', '2*top_ko_r', 'top ko')
-    b.holes4(sk, '2*hole_ko', 'top ko hole')
-    pr = max(sk.profiles, key=lambda p: p.areaProperties().area)
-    b.extrude(c, pr, 'pcb_t', 'top_ko_h', NEW, name='KO_top').bodies.item(0).name = 'KO_top_components'
-
-    sk = disc(b, c, 'bt1_keepout', 'bt_d/2')
-    b.extrude(c, sk.profiles.item(0), None, 'bt_h', NEW, negative=True, name='KO_BT1').bodies.item(0).name = 'KO_BT1'
-
-    sk = b.sketch(c, 'ae1_keepout')
-    ax, al, aw = b.ev('ae_x'), b.ev('ae_l'), b.ev('ae_w')
-    sk.sketchCurves.sketchLines.addCenterPointRectangle(P3(ax, 0), P3(ax + al / 2, aw / 2))
-    b.extrude(c, sk.profiles.item(0), 'pcb_t', 'ae_h', NEW, name='KO_AE1').bodies.item(0).name = 'KO_AE1'
+    # CR2450N cell (not in the EasyEDA model): outer face at Z = -cell_face
+    sk = disc(b, c, 'cr2450_cell', 'cell_d/2')
+    b.extrude(c, sk.profiles.item(0), '-(cell_face - cell_t)', 'cell_t', NEW, negative=True,
+              name='CR2450N cell').bodies.item(0).name = 'CR2450N_cell'
 
     # ================= Top_Shell (prints roof down) =================
     o_top = new_comp('Top_Shell')
@@ -385,9 +429,9 @@ def main():
     o_bot = new_comp('Bottom_Shell')
     c = o_bot.component
     sk = ring(b, c, 'bot_wall', 'r_out', 'r_in')
-    bot = b.extrude(c, loops(sk, 2), None, 'bt_h + floor_t', NEW, negative=True, name='Bottom wall').bodies.item(0)
+    bot = b.extrude(c, loops(sk, 2), None, 'h_bot', NEW, negative=True, name='Bottom wall').bodies.item(0)
     bot.name = 'Bottom_Shell'
-    b.extrude(c, loops(sk, 1), '-bt_h', 'floor_t', JOIN, negative=True, name='Bottom floor')
+    b.extrude(c, loops(sk, 1), '-h_cav', 'floor_t', JOIN, negative=True, name='Bottom floor')
 
     sk = ring(b, c, 'bot_tongue', 'r_in', 'r_in + lip_w')
     b.extrude(c, loops(sk, 2), None, 'lip_h', JOIN, name='Tongue')
@@ -395,19 +439,19 @@ def main():
     sk = lug_sketch(b, c, 'bot_lug')
     b.extrude(c, all_profiles(sk), 'z_bot', 'lug_t', JOIN, name='Keyring lug')
     sk = disc(b, c, 'bot_cavity_trim', 'r_in')
-    b.extrude(c, sk.profiles.item(0), None, 'bt_h', CUT, negative=True, bodies=[bot], name='Cavity trim (lug)')
+    b.extrude(c, sk.profiles.item(0), None, 'h_cav', CUT, negative=True, bodies=[bot], name='Cavity trim (lug)')
 
     sk = b.sketch(c, 'bot_bosses')
     b.holes4(sk, 'boss_od_b', 'bot boss')
-    b.extrude(c, all_profiles(sk), '-bt_h', 'bt_h', JOIN, name='Bottom bosses')
-    fillet(c, circ_edges(bot, b.ev('boss_od_b') / 2, -b.ev('bt_h')), 'boss_fillet', 'Bottom boss root fillet')
+    b.extrude(c, all_profiles(sk), '-h_cav', 'h_cav', JOIN, name='Bottom bosses')
+    fillet(c, circ_edges(bot, b.ev('boss_od_b') / 2, -b.ev('h_cav')), 'boss_fillet', 'Bottom boss root fillet')
 
     sk = ring(b, c, 'press_rib', 'rib_d/2', 'rib_d/2 - rib_w')
-    b.extrude(c, loops(sk, 2), '-bt_h', 'bt_press', JOIN, name='Cell press rib')
+    b.extrude(c, loops(sk, 2), '-h_cav', 'h_cav - cell_face + bt_press', JOIN, name='Cell press rib')
 
     sk = b.sketch(c, 'bot_clear')
     b.holes4(sk, 'screw_clear', 'clear')
-    b.extrude(c, all_profiles(sk), 'z_bot + cb_depth + sac_layer', 'bt_h + floor_t - cb_depth - sac_layer',
+    b.extrude(c, all_profiles(sk), 'z_bot + cb_depth + sac_layer', 'h_bot - cb_depth - sac_layer',
               CUT, bodies=[bot], name='Screw clearance')
 
     sk = b.sketch(c, 'bot_cbore')
@@ -440,9 +484,10 @@ def main():
            mm(b.ev('od/2 + r_out + lug_len'))))
 
     head_z, pilot_end = b.ev('z_bot + cb_depth'), b.ev('z_top - pilot_skin')
-    for L in (6, 8, 10):
+    log('Screw M2x%g, counterbore depth %.2f mm' % (mm(b.ev('screw_len')), mm(b.ev('cb_depth'))))
+    for L in (8, 10, 12):
         tip = head_z + L / 10.0
-        log('  M2x%d: tip Z %.2f, thread in Top boss %.2f mm, pilot end Z %.2f%s' % (
+        log('  with this counterbore, M2x%d: tip Z %.2f, thread in Top boss %.2f mm, pilot end Z %.2f%s' % (
             L, mm(tip), mm(tip - b.ev('pcb_t')), mm(pilot_end), '  TOO LONG' if tip > pilot_end else ''))
 
     log('Thin features (design values, mm): wall %.2f, top skirt %.2f, tongue %.2f, ledge %.2f, rib %.2f, '
@@ -458,23 +503,53 @@ def main():
     for s in issues:
         log('  ' + s)
 
-    bodies = adsk.core.ObjectCollection.create()
-    for occ in (o_pcb, o_top, o_bot):
-        for bd in occ.bRepBodies:
-            bodies.add(bd)
-    try:
-        ii = design.createInterferenceInput(bodies)
-        ii.areCoincidentFacesIncluded = False
-        res = design.analyzeInterference(ii)
-        log('Interference results:', res.count)
-        for r in res:
-            bb = r.interferenceBody.boundingBox
-            log('  %s <-> %s : %.3f mm3 at X %.1f..%.1f Y %.1f..%.1f Z %.1f..%.1f' % (
-                r.entityOne.name, r.entityTwo.name, r.interferenceBody.volume * 1000,
-                mm(bb.minPoint.x), mm(bb.maxPoint.x), mm(bb.minPoint.y), mm(bb.maxPoint.y),
-                mm(bb.minPoint.z), mm(bb.maxPoint.z)))
-    except Exception:
-        log('Interference check failed:\n' + traceback.format_exc())
+    def label(e):
+        ctx = e.assemblyContext
+        if ctx is None:
+            return e.name
+        parts = ctx.fullPathName.split('+')
+        if parts[0] in ('Top_Shell:1', 'Bottom_Shell:1'):
+            return e.name
+        seg = parts[2] if len(parts) > 2 else parts[-1]
+        return seg.split('~')[0] if '~' in seg else e.name
+
+    pcb = pcb_bodies(o_pcb)
+    log('PCB bodies checked:', len(pcb))
+    for shell_occ in (o_top, o_bot):
+        shell = shell_occ.bRepBodies.item(0)
+        col = adsk.core.ObjectCollection.create()
+        col.add(shell)
+        for _, bd in pcb:
+            col.add(bd)
+        try:
+            ii = design.createInterferenceInput(col)
+            ii.areCoincidentFacesIncluded = False
+            res = design.analyzeInterference(ii)
+            hits = [r for r in res if shell_occ.component.name in (label(r.entityOne), label(r.entityTwo))]
+            log('Interference %s vs PCB: %d' % (shell_occ.component.name, len(hits)))
+            for r in hits:
+                bb = r.interferenceBody.boundingBox
+                log('  %s <-> %s : %.3f mm3 at X %.1f..%.1f Y %.1f..%.1f Z %.1f..%.1f' % (
+                    label(r.entityOne), label(r.entityTwo), r.interferenceBody.volume * 1000,
+                    mm(bb.minPoint.x), mm(bb.maxPoint.x), mm(bb.minPoint.y), mm(bb.maxPoint.y),
+                    mm(bb.minPoint.z), mm(bb.maxPoint.z)))
+        except Exception:
+            log('Interference check failed:\n' + traceback.format_exc())
+
+    # clearances that matter (min distance shell <-> part)
+    mmgr = app.measureManager
+    for shell_occ in (o_top, o_bot):
+        shell = shell_occ.bRepBodies.item(0)
+        near = []
+        for nm, bd in pcb:
+            try:
+                d = mmgr.measureMinimumDistance(shell, bd).value * 10
+                near.append((d, nm))
+            except Exception:
+                pass
+        near.sort()
+        log('Closest parts to %s: %s' % (shell_occ.component.name,
+                                         ', '.join('%s %.2f mm' % (n, d) for d, n in near[:6])))
 
     # ================= exports =================
     em = design.exportManager
