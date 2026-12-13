@@ -509,7 +509,7 @@ def pictures(doc, pre):
     pcb_items = [(o.Shape, blue if o.Label == 'Board' else (90, 90, 95)) for o in grp.Group
                  if o.Label != 'CR2450N_cell']
     part_items = [(o.Shape, amber) for o in doc.Objects if o.TypeId == 'Part::Feature' and
-                  o.Name in ('Light_Pipe', 'Button_Diaphragm', 'Button_Retainer')]
+                  o.Name.startswith(('Light_Pipe', 'Button_'))]
     t = time.time()
     try:
         render([(top, grey), (bot, dark)], pre + '.png')
