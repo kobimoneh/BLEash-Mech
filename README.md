@@ -1,3 +1,5 @@
+> **Moved:** this repo is archived. BLEash now lives in [kobimoneh/bleash](https://github.com/kobimoneh/bleash) under `Mech/`, with this repo's full history.
+
 # BLEash – Mechanical (enclosures)
 
 Enclosures for the **Tag** and the **Buzzer**. The Programmer is a bench tool and gets no enclosure for now.
